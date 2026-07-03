@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamil Nadu Fictional Data Generator</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f4f4;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.2);
+}
+
+h2{
+    text-align:center;
+}
+
+button{
+    padding:10px 20px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    background:#007bff;
+    color:#fff;
+    cursor:pointer;
+    font-size:15px;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+button:disabled{
+    background:gray;
+    cursor:not-allowed;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:8px;
+    text-align:left;
+}
+
+th{
+    background:#007bff;
+    color:#fff;
+}
+
+.pagination{
+    margin-top:20px;
+    text-align:center;
+}
+
+#pageInfo{
+    font-weight:bold;
+    margin:0 15px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>Tamil Nadu Fictional Data Generator</h2>
+
+<button onclick="generateData()">Generate 10,000 Records</button>
+<button onclick="downloadCSV()" id="downloadBtn" disabled>Download CSV</button>
+
+<div class="pagination">
+    <button onclick="previousPage()">◀ Previous</button>
+    <span id="pageInfo">Page 0 of 0</span>
+    <button onclick="nextPage()">Next ▶</button>
+</div>
+
+<table>
+
+<thead>
+<tr>
+<th>S.No</th>
+<th>Name</th>
+<th>Mobile Number</th>
+</tr>
+</thead>
+
+<tbody id="output">
+
+</tbody>
+
+</table>
+
+</div>
+
+<script>
+
+const firstNames=[
+"Arun","Ajith","Akash","Anand","Ashok","Bala","Barath",
+"Chandru","Dinesh","Gokul","Hari","Harish","Jagan","Jeeva",
+"Karthik","Kavin","Kishore","Lokesh","Manoj","Mohan",
+"Murugan","Naveen","Prabhu","Pradeep","Prakash","Raja",
+"Rajesh","Ramesh","Saravanan","Sathish","Selvam","Senthil",
+"Shankar","Siva","Sridhar","Surya","Tamil","Udhaya",
+"Vasanth","Vignesh","Vinoth","Vivek","Yuvaraj",
+"Anitha","Aarthi","Bhavani","Deepa","Divya","Gayathri",
+"Harini","Janani","Kavitha","Keerthana","Lakshmi",
+"Meena","Nandhini","Pavithra","Priya","Ramya",
+"Revathi","Shalini","Sowmya","Suganya","Uma","Vidhya"
+];
+
+const lastNames=[
+"Kumar","Raj","Vel","Krishnan","Subramanian",
+"Murthy","Selvam","Pandian","Rajan","Babu",
+"Devi","Lakshmi","Priyan","Nathan","Arumugam",
+"Mani","Sundaram","Sekar","Ravi","Kannan",
+"Ganesan","Muthu","Perumal","Chandran",
+"Thangaraj","Natarajan","Durai","Velmurugan",
+"Balasubramanian","Ponnusamy"
+];
+
+let allRecords=[];
+let currentPage=1;
+const recordsPerPage=50;
+
+function randomItem(arr){
+    return arr[Math.floor(Math.random()*arr.length)];
+}
+
+function randomMobile(){
+
+    const prefix=["6","7","8","9"];
+
+    let mobile=prefix[Math.floor(Math.random()*prefix.length)];
+
+    for(let i=0;i<9;i++){
+        mobile+=Math.floor(Math.random()*10);
+    }
+
+    return mobile;
+}
+
+function generateData(){
+
+    allRecords=[];
+
+    const usedMobiles=new Set();
+
+    for(let i=1;i<=10000;i++){
+
+        let mobile;
+
+        do{
+            mobile=randomMobile();
+        }while(usedMobiles.has(mobile));
+
+        usedMobiles.add(mobile);
+
+        allRecords.push({
+            sno:i,
+            name:randomItem(firstNames)+" "+randomItem(lastNames),
+            mobile:mobile
+        });
+
+    }
+
+    currentPage=1;
+
+    displayPage();
+
+    document.getElementById("downloadBtn").disabled=false;
+
+    alert("10,000 fictional records generated successfully!");
+
+}
+
+function displayPage(){
+
+    const tbody=document.getElementById("output");
+
+    tbody.innerHTML="";
+
+    const start=(currentPage-1)*recordsPerPage;
+
+    const end=start+recordsPerPage;
+
+    const pageRecords=allRecords.slice(start,end);
+
+    pageRecords.forEach(record=>{
+
+        tbody.innerHTML+=`
+        <tr>
+            <td>${record.sno}</td>
+            <td>${record.name}</td>
+            <td>${record.mobile}</td>
+        </tr>`;
+
+    });
+
+    const totalPages=Math.ceil(allRecords.length/recordsPerPage);
+
+    document.getElementById("pageInfo").innerHTML=
+        "Page "+currentPage+" of "+totalPages;
+
+}
+
+function previousPage(){
+
+    if(currentPage>1){
+
+        currentPage--;
+
+        displayPage();
+
+    }
+
+}
+
+function nextPage(){
+
+    const totalPages=Math.ceil(allRecords.length/recordsPerPage);
+
+    if(currentPage<totalPages){
+
+        currentPage++;
+
+        displayPage();
+
+    }
+
+}
+
+function downloadCSV(){
+
+    let csv="S.No,Name,Mobile Number\n";
+
+    allRecords.forEach(record=>{
+
+        csv+=`${record.sno},"${record.name}",${record.mobile}\n`;
+
+    });
+
+    const blob=new Blob([csv],{type:"text/csv"});
+
+    const url=URL.createObjectURL(blob);
+
+    const a=document.createElement("a");
+
+    a.href=url;
+
+    a.download="TamilNadu_Fictional_Data_10000.csv";
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    document.body.removeChild(a);
+
+    URL.revokeObjectURL(url);
+
+}
+
+</script>
+
+</body>
+</html>
